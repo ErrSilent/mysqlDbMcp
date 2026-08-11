@@ -1,0 +1,90 @@
+# mysqlDbMcp configuration template
+# Copy to config.yaml and adjust. No business parameters are hardcoded in code.
+
+server:
+  # Default mode when CLI --mode is omitted: stdio | http
+  mode: stdio
+  log_level: info
+  http:
+    host: 127.0.0.1
+    port: 3100
+    path: /mcp
+    # Optional Bearer token. When set, HTTP clients must send:
+    #   Authorization: Bearer <token>
+    auth_token: ""
+
+security:
+  # Global default: read-only. Dangerous DML/DDL is blocked unless allow_write is true.
+  readonly: true
+  allow_write: false
+  max_rows: 200
+  query_timeout_ms: 15000
+  # Extra deny keywords (case-insensitive). Built-in list always applies when readonly.
+  deny_keywords:
+    - DROP
+    - ALTER
+    - TRUNCATE
+    - UPDATE
+    - DELETE
+    - INSERT
+    - CREATE
+    - REPLACE
+    - GRANT
+    - REVOKE
+    - CALL
+    - LOCK
+    - RENAME
+    - LOAD
+    - OUTFILE
+    - DUMPFILE
+  audit:
+    enabled: true
+    path: ./logs/audit.jsonl
+
+# First datasource is the default when tool args omit "datasource".
+datasources:
+  - name: primary
+    host: 127.0.0.1
+    port: 3306
+    user: mcp
+    password: mcp
+    database: mcp_demo
+    # Hint only (5.7 | 8.0). Runtime still auto-detects for EXPLAIN FORMAT=JSON etc.
+    mysql_version_hint: "8.0"
+    pool:
+      connection_limit: 5
+      wait_for_connections: true
+      queue_limit: 0
+    whitelist:
+      # "*" allows all databases visible to the account (still subject to account grants).
+      databases: ["mcp_demo"]
+      # "*" or explicit table names within allowed databases.
+      tables: ["*"]
+    # Per-datasource override: force read-only even if security.allow_write is true.
+    force_readonly: true
+
+  - name: secondary
+    host: 127.0.0.1
+    port: 3306
+    user: mcp
+    password: mcp
+    database: mcp_demo
+    mysql_version_hint: "8.0"
+    pool:
+      connection_limit: 3
+      wait_for_connections: true
+      queue_limit: 0
+    whitelist:
+      databases: ["mcp_demo"]
+      tables: ["customers", "orders"]
+    force_readonly: true
+
+modules:
+  slow_sql:
+    enabled: false
+  health_check:
+    enabled: false
+  test_data:
+    enabled: false
+  vector_search:
+    enabled: false
