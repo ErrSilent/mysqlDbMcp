@@ -10,7 +10,7 @@
   "terminals": [
     {
       "name": "mysql-log",
-      "command": "touch /tmp/mysqld.log && tail -F /tmp/mysqld.log"
+      "command": "mkdir -p /tmp/mysqld && touch /tmp/mysqld/error.log && tail -F /tmp/mysqld/error.log"
     }
   ]
 }

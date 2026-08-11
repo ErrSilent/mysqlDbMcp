@@ -1,26 +1,36 @@
 #!/usr/bin/env bash
-# Start mysqld (if not already running), wait for readiness, then seed the
-# demo database. Safe to run on every boot: initialization and seeding are
-# both idempotent. Runs during `start` and must return once MySQL is ready.
+# Start mysqld (if not already running), wait for readiness, then bootstrap and
+# seed the demo database. Safe to run on every boot: initialization, bootstrap,
+# and seeding are all idempotent. Runs during `start` and returns once ready.
+#
+# The socket, pid file, and error log live under a user-writable runtime dir so
+# nothing depends on the root-owned /var/run (a fresh tmpfs on every boot).
 set -euo pipefail
 
-DATADIR="/var/lib/mysql"
-SOCKET="/var/run/mysqld/mysqld.sock"
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DATADIR="${MYSQL_DATADIR:-/var/lib/mysql}"
+RUNDIR="${MYSQL_RUNDIR:-/tmp/mysqld}"
+SOCKET="${RUNDIR}/mysqld.sock"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-mkdir -p /var/run/mysqld
+mkdir -p "${RUNDIR}"
 
 # Ensure the data directory exists (in case install did not run in this VM).
 if [ ! -d "${DATADIR}/mysql" ]; then
-  "$(dirname "${BASH_SOURCE[0]}")/init-mysql.sh"
+  "${SCRIPT_DIR}/init-mysql.sh"
 fi
 
 if mysqladmin --socket="${SOCKET}" ping >/dev/null 2>&1; then
   echo "MySQL is already running."
 else
   echo "Starting mysqld..."
-  mysqld --user="$(id -un)" --datadir="${DATADIR}" --socket="${SOCKET}" \
-    >/tmp/mysqld.log 2>&1 &
+  mysqld \
+    --user="$(id -un)" \
+    --datadir="${DATADIR}" \
+    --socket="${SOCKET}" \
+    --pid-file="${RUNDIR}/mysqld.pid" \
+    --log-error="${RUNDIR}/error.log" \
+    >"${RUNDIR}/mysqld.out" 2>&1 &
 
   echo -n "Waiting for MySQL to accept connections"
   for _ in $(seq 1 60); do
@@ -34,7 +44,7 @@ else
 
   if ! mysqladmin --socket="${SOCKET}" ping >/dev/null 2>&1; then
     echo " timed out. Last log lines:" >&2
-    tail -n 40 /tmp/mysqld.log >&2 || true
+    tail -n 40 "${RUNDIR}/error.log" "${RUNDIR}/mysqld.out" >&2 || true
     exit 1
   fi
 fi

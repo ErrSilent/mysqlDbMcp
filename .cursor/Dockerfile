@@ -20,10 +20,11 @@ RUN apt-get update \
 # The `ubuntu` user (uid 1000) ships with the ubuntu:24.04 base image and is the
 # user Cloud Agents run commands as. The apt postinst pre-initializes the data
 # dir (owned by mysql, using auth_socket). Clear it so `init-mysql.sh` can do a
-# clean insecure initialization owned by `ubuntu`, and give ubuntu ownership of
-# the runtime/log directories so it can run mysqld without root.
+# clean insecure initialization owned by `ubuntu`. The socket/pid/log all live
+# under a user-writable runtime dir at run time (see .cursor/start-mysql.sh), so
+# no root-owned runtime directory is required.
 RUN rm -rf /var/lib/mysql \
-    && mkdir -p /var/lib/mysql /var/run/mysqld /var/log/mysql \
-    && chown -R ubuntu:ubuntu /var/lib/mysql /var/run/mysqld /var/log/mysql
+    && mkdir -p /var/lib/mysql \
+    && chown -R ubuntu:ubuntu /var/lib/mysql
 
 USER ubuntu
