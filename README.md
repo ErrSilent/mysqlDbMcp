@@ -60,7 +60,9 @@ Point any MCP client at the compiled entrypoint:
 a Cursor Cloud Agent:
 
 - **Base image** (`.cursor/Dockerfile`): Ubuntu 24.04 with MySQL 8.0 and Node.js 22.
-- **`install`** (`.cursor/install.sh`): `npm ci`, build, and one-time MySQL data-dir init.
-- **`start`** (`.cursor/start-mysql.sh`): starts `mysqld`, bootstraps the `mcp_demo`
-  database and `mcp` user, and seeds sample data (all idempotent).
-- **`terminals`**: tails the MySQL error log.
+- **`install`** (`.cursor/install.sh`): `npm ci` and build.
+- **`start`** (`.cursor/start-mysql.sh`): initializes a fresh MySQL data directory,
+  starts `mysqld`, bootstraps the `mcp_demo` database and `mcp` user, and seeds
+  sample data (all idempotent). The data dir is created at boot rather than during
+  `install` so no live InnoDB files are baked into an environment build snapshot.
+- **`terminals`**: tails the MySQL error log (`/tmp/mysqld/error.log`).
