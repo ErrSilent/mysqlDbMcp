@@ -28,6 +28,7 @@ else
     --user="$(id -un)" \
     --datadir="${DATADIR}" \
     --socket="${SOCKET}" \
+    --mysqlx-socket="${RUNDIR}/mysqlx.sock" \
     --pid-file="${RUNDIR}/mysqld.pid" \
     --log-error="${RUNDIR}/error.log" \
     >"${RUNDIR}/mysqld.out" 2>&1 &
