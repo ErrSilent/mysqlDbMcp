@@ -1,0 +1,16 @@
+{
+  "name": "mysqlDbMcp",
+  "user": "ubuntu",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "install": "./.cursor/install.sh",
+  "start": "./.cursor/start-mysql.sh",
+  "terminals": [
+    {
+      "name": "mysql-log",
+      "command": "mkdir -p /tmp/mysqld && touch /tmp/mysqld/error.log && tail -F /tmp/mysqld/error.log"
+    }
+  ]
+}
