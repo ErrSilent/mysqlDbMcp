@@ -15,8 +15,8 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "list_datasources",
     {
-      title: "List datasources",
-      description: "List configured MySQL datasources (name, host, port, database).",
+      title: "列出数据源",
+      description: "列出已配置的 MySQL 数据源（名称、主机、端口、默认库）。",
       inputSchema: {},
     },
     async () => {
@@ -34,8 +34,8 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "list_databases",
     {
-      title: "List databases",
-      description: "List databases visible on a datasource, filtered by whitelist.",
+      title: "列出数据库",
+      description: "列出某个数据源上可见的数据库，并按白名单过滤。",
       inputSchema: { datasource: datasourceArg },
     },
     async ({ datasource }) => {
@@ -55,8 +55,8 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "list_tables",
     {
-      title: "List tables",
-      description: "List base tables in a database, filtered by whitelist.",
+      title: "列出表",
+      description: "列出某个库中的基表，并按白名单过滤。",
       inputSchema: {
         datasource: datasourceArg,
         database: databaseArg,
@@ -83,8 +83,8 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "describe_table",
     {
-      title: "Describe table columns",
-      description: "Return column metadata for a table (INFORMATION_SCHEMA.COLUMNS).",
+      title: "查看表字段",
+      description: "返回表的字段元数据（来自 INFORMATION_SCHEMA.COLUMNS）。",
       inputSchema: {
         datasource: datasourceArg,
         database: databaseArg,
@@ -113,8 +113,8 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "list_indexes",
     {
-      title: "List indexes",
-      description: "Return index metadata for a table.",
+      title: "列出索引",
+      description: "返回某张表的索引元数据。",
       inputSchema: {
         datasource: datasourceArg,
         database: databaseArg,
@@ -138,8 +138,8 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "list_primary_keys",
     {
-      title: "List primary keys",
-      description: "Return primary key columns for a table.",
+      title: "列出主键",
+      description: "返回某张表的主键列。",
       inputSchema: {
         datasource: datasourceArg,
         database: databaseArg,
@@ -163,8 +163,8 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "list_foreign_keys",
     {
-      title: "List foreign keys",
-      description: "Return foreign key constraints for a table.",
+      title: "列出外键",
+      description: "返回某张表的外键约束。",
       inputSchema: {
         datasource: datasourceArg,
         database: databaseArg,
@@ -188,9 +188,9 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "run_query",
     {
-      title: "Run read-only SQL",
+      title: "执行只读 SQL",
       description:
-        "Execute a single read-only SQL statement (SELECT/SHOW/DESCRIBE/EXPLAIN/WITH) with optional bound parameters. DML/DDL is rejected by default.",
+        "执行单条只读 SQL（SELECT/SHOW/DESCRIBE/EXPLAIN/WITH），可带绑定参数。默认拒绝 DML/DDL。",
       inputSchema: {
         datasource: datasourceArg,
         sql: sqlArg,
@@ -215,9 +215,9 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
   server.registerTool(
     "explain_query",
     {
-      title: "Explain SQL plan",
+      title: "查看执行计划",
       description:
-        "Run EXPLAIN (optionally FORMAT=JSON on MySQL 8.0) for a read-only statement.",
+        "对只读语句执行 EXPLAIN。MySQL 8.0 可选用 FORMAT=JSON。",
       inputSchema: {
         datasource: datasourceArg,
         sql: sqlArg,
@@ -225,7 +225,7 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
         format_json: z
           .boolean()
           .default(true)
-          .describe("Prefer EXPLAIN FORMAT=JSON when supported."),
+          .describe("支持时优先使用 EXPLAIN FORMAT=JSON。"),
       },
     },
     async ({ datasource, sql, params, format_json }) => {
@@ -247,9 +247,9 @@ export function registerCoreTools(server: McpServer, db: DbFacade): void {
     server.registerTool(
       "run_write",
       {
-        title: "Run write SQL (explicitly enabled)",
+        title: "执行写入 SQL（需显式开启）",
         description:
-          "Execute INSERT/UPDATE/DELETE/REPLACE. Requires security.readonly=false, security.allow_write=true, and datasource.force_readonly=false. DDL remains blocked.",
+          "执行 INSERT/UPDATE/DELETE/REPLACE。需要 security.readonly=false、security.allow_write=true，且 datasource.force_readonly=false。DDL 仍然拦截。",
         inputSchema: {
           datasource: datasourceArg,
           sql: sqlArg,

@@ -1,7 +1,7 @@
 {
   "name": "mysqldbmcp",
   "version": "1.0.0",
-  "description": "Production MySQL MCP server: multi-datasource YAML, stdio/HTTP dual transport, metadata & read-only SQL with hard security defaults.",
+  "description": "生产级 MySQL MCP 服务：多数据源 YAML、stdio/HTTP 双传输、元数据与默认只读 SQL。面向模型的工具说明与提示词为中文。",
   "type": "module",
   "bin": {
     "mysqldbmcp": "dist/index.js"

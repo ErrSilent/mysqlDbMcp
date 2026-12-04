@@ -10,8 +10,8 @@ export function registerResources(server: McpServer, db: DbFacade): void {
     "datasources",
     "mysql://datasources",
     {
-      title: "Configured datasources",
-      description: "List of configured MySQL datasources",
+      title: "已配置的数据源",
+      description: "已配置的 MySQL 数据源列表",
       mimeType: "application/json",
     },
     async (uri) => ({
@@ -31,8 +31,8 @@ export function registerResources(server: McpServer, db: DbFacade): void {
       list: undefined,
     }),
     {
-      title: "Databases for a datasource",
-      description: "JSON list of whitelisted databases",
+      title: "数据源下的数据库",
+      description: "白名单内数据库的 JSON 列表",
       mimeType: "application/json",
     },
     async (uri, variables) => {
@@ -69,8 +69,8 @@ export function registerResources(server: McpServer, db: DbFacade): void {
       list: undefined,
     }),
     {
-      title: "Tables in a database",
-      description: "JSON list of whitelisted tables",
+      title: "库中的表",
+      description: "白名单内表的 JSON 列表",
       mimeType: "application/json",
     },
     async (uri, variables) => {
@@ -108,8 +108,8 @@ export function registerResources(server: McpServer, db: DbFacade): void {
       list: undefined,
     }),
     {
-      title: "Table schema bundle",
-      description: "Columns, indexes, primary keys, and foreign keys as JSON",
+      title: "表结构汇总",
+      description: "字段、索引、主键和外键的 JSON",
       mimeType: "application/json",
     },
     async (uri, variables) => {

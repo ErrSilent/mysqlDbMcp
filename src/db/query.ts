@@ -43,7 +43,7 @@ export class QueryService {
     if (kind === "write") {
       throw new AppError(
         "WRITE_DISABLED",
-        "run_query only executes read-only statements; use run_write when enabled",
+        "run_query 只执行只读语句；写入请在开启后使用 run_write",
       );
     }
     const maxRows = Math.min(limit ?? this.guard.maxRows, this.guard.maxRows);
@@ -116,14 +116,14 @@ export class QueryService {
     if (!this.guard.isWriteAllowedFor(this.ds)) {
       throw new AppError(
         "WRITE_DISABLED",
-        "Write operations are disabled for this datasource",
+        "该数据源已禁用写入",
       );
     }
     const { sql: safeSql, kind } = this.guard.assertSqlAllowed(this.ds, sql);
     if (kind !== "write") {
       throw new AppError(
         "SQL_FORBIDDEN",
-        "run_write only accepts INSERT/UPDATE/DELETE/REPLACE",
+        "run_write 只接受 INSERT/UPDATE/DELETE/REPLACE",
       );
     }
 

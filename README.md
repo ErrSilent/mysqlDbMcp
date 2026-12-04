@@ -74,7 +74,7 @@ node dist/index.js --mode http  --config ./config/config.yaml
 
 Resources：`mysql://datasources`、`mysql://{ds}/databases`、`mysql://{ds}/{db}/tables`、`mysql://{ds}/{db}/{table}/schema`  
 
-Prompts：`analyze_schema`、`optimize_query`、`draft_readonly_sql`
+Prompts：`analyze_schema`、`optimize_query`、`draft_readonly_sql`（提示词为中文，并要求模型用中文回复；工具名仍为英文）
 
 ## 调用示例
 

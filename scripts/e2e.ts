@@ -61,6 +61,11 @@ async function main(): Promise<void> {
       assert(names.includes(required), `missing tool: ${required}`);
     }
     assert(!names.includes("run_write"), "run_write must not be registered by default");
+    const listDatasources = tools.tools.find((t) => t.name === "list_datasources");
+    assert(
+      listDatasources?.description?.includes("数据源"),
+      "tool descriptions should be Chinese",
+    );
 
     const ds = await callTool(client, "list_datasources");
     assert(!ds.isError, ds.text);
@@ -137,6 +142,26 @@ async function main(): Promise<void> {
     assert(
       prompts.prompts.some((p) => p.name === "analyze_schema"),
       "analyze_schema prompt missing",
+    );
+    const analyze = await client.getPrompt({
+      name: "analyze_schema",
+      arguments: {},
+    });
+    const analyzeText = analyze.messages
+      .map((message) =>
+        message.content.type === "text" ? message.content.text : "",
+      )
+      .join("\n");
+    assert(
+      analyzeText.includes("请用中文回答"),
+      "analyze_schema should instruct the model to reply in Chinese",
+    );
+    assert(
+      analyze.messages.length > 0 &&
+        prompts.prompts.find((p) => p.name === "analyze_schema")?.description?.includes(
+          "中文",
+        ),
+      "analyze_schema description should be Chinese",
     );
 
     console.log("E2E PASSED: all assertions succeeded.");

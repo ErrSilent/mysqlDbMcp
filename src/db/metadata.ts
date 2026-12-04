@@ -210,7 +210,7 @@ export function assertSafeQualified(
   table: string,
 ): string {
   if (!/^[A-Za-z0-9_]+$/.test(database) || !/^[A-Za-z0-9_]+$/.test(table)) {
-    throw new AppError("SECURITY_DENIED", "Invalid qualified table name");
+    throw new AppError("SECURITY_DENIED", "非法的库表限定名");
   }
   return `${qId(database)}.${qId(table)}`;
 }

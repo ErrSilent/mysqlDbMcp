@@ -37,13 +37,13 @@ export class SecurityGuard {
   getDatasource(name?: string): DatasourceConfig {
     const key = name ?? [...this.datasources.keys()][0];
     if (!key) {
-      throw new AppError("DATASOURCE_NOT_FOUND", "No datasources configured");
+      throw new AppError("DATASOURCE_NOT_FOUND", "未配置任何数据源");
     }
     const ds = this.datasources.get(key);
     if (!ds) {
       throw new AppError(
         "DATASOURCE_NOT_FOUND",
-        `Datasource not found: ${key}`,
+        `未找到数据源：${key}`,
         { available: [...this.datasources.keys()] },
       );
     }
@@ -58,7 +58,7 @@ export class SecurityGuard {
     if (!isIdentifierSafe(value)) {
       throw new AppError(
         "SECURITY_DENIED",
-        `Invalid ${kind} identifier: ${value}`,
+        `非法的${kind === "database" ? "数据库" : "表"}标识符：${value}`,
       );
     }
   }
@@ -70,7 +70,7 @@ export class SecurityGuard {
     if (!list.includes(database)) {
       throw new AppError(
         "WHITELIST_DENIED",
-        `Database "${database}" is not in whitelist for datasource "${ds.name}"`,
+        `数据库「${database}」不在数据源「${ds.name}」的白名单中`,
         { whitelist: list },
       );
     }
@@ -88,7 +88,7 @@ export class SecurityGuard {
     if (!list.includes(table)) {
       throw new AppError(
         "WHITELIST_DENIED",
-        `Table "${table}" is not in whitelist for datasource "${ds.name}"`,
+        `表「${table}」不在数据源「${ds.name}」的白名单中`,
         { whitelist: list },
       );
     }
@@ -104,12 +104,12 @@ export class SecurityGuard {
   ): { sql: string; kind: SqlKind } {
     const normalized = normalizeSql(sql);
     if (!normalized) {
-      throw new AppError("SQL_FORBIDDEN", "SQL must not be empty");
+      throw new AppError("SQL_FORBIDDEN", "SQL 不能为空");
     }
     if (hasMultipleStatements(normalized)) {
       throw new AppError(
         "SQL_FORBIDDEN",
-        "Multiple statements are not allowed",
+        "不允许一次执行多条语句",
       );
     }
 
@@ -119,7 +119,7 @@ export class SecurityGuard {
     if (kind === "unknown") {
       throw new AppError(
         "SQL_FORBIDDEN",
-        "Only SELECT/SHOW/DESCRIBE/EXPLAIN/WITH (and explicitly enabled writes) are allowed",
+        "仅允许 SELECT/SHOW/DESCRIBE/EXPLAIN/WITH，以及已显式开启的写入",
       );
     }
 
@@ -127,7 +127,7 @@ export class SecurityGuard {
       if (!writeOk) {
         throw new AppError(
           "WRITE_DISABLED",
-          "Write operations are disabled. Set security.readonly=false, security.allow_write=true, and datasource.force_readonly=false.",
+          "写入已关闭。需要同时设置 security.readonly=false、security.allow_write=true，以及 datasource.force_readonly=false。",
         );
       }
       // When writes are enabled, still block DDL/admin keywords from deny list
@@ -149,7 +149,7 @@ export class SecurityGuard {
       if (ddlHit) {
         throw new AppError(
           "SQL_FORBIDDEN",
-          `Even with writes enabled, keyword is blocked: ${ddlHit}`,
+          `即使已开启写入，该关键字仍被拦截：${ddlHit}`,
         );
       }
     } else {
@@ -161,7 +161,7 @@ export class SecurityGuard {
       if (hit) {
         throw new AppError(
           "SQL_FORBIDDEN",
-          `Statement contains forbidden keyword: ${hit}`,
+          `语句包含被禁止的关键字：${hit}`,
         );
       }
     }

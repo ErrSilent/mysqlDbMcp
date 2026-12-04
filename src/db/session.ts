@@ -24,7 +24,7 @@ export async function withSession<T>(
     timer = setTimeout(() => {
       timedOut = true;
       reject(
-        new AppError("QUERY_TIMEOUT", `Query exceeded timeout of ${options.timeoutMs}ms`, {
+        new AppError("QUERY_TIMEOUT", `查询超过 ${options.timeoutMs} 毫秒超时限制`, {
           timeout_ms: options.timeoutMs,
         }),
       );

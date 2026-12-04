@@ -52,7 +52,7 @@ export class PoolManager {
     const key = name ?? this.defaultName;
     const ds = this.configs.get(key);
     if (!ds) {
-      throw new AppError("DATASOURCE_NOT_FOUND", `Datasource not found: ${key}`, {
+      throw new AppError("DATASOURCE_NOT_FOUND", `未找到数据源：${key}`, {
         available: [...this.configs.keys()],
       });
     }
@@ -63,7 +63,7 @@ export class PoolManager {
     const key = name ?? this.defaultName;
     const pool = this.pools.get(key);
     if (!pool) {
-      throw new AppError("DATASOURCE_NOT_FOUND", `Datasource not found: ${key}`, {
+      throw new AppError("DATASOURCE_NOT_FOUND", `未找到数据源：${key}`, {
         available: [...this.pools.keys()],
       });
     }
@@ -78,7 +78,7 @@ export class PoolManager {
       } catch (error) {
         throw new AppError(
           "QUERY_ERROR",
-          `Failed to ping datasource "${name}": ${(error as Error).message}`,
+          `无法连接数据源「${name}」：${(error as Error).message}`,
         );
       } finally {
         conn.release();

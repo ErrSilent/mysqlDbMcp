@@ -12,9 +12,9 @@ export function registerOptionalModules(server: McpServer, db: DbFacade): void {
     server.registerTool(
       "analyze_slow_sql",
       {
-        title: "Analyze slow SQL",
+        title: "分析慢 SQL",
         description:
-          "Optional: summarize recent statements from performance_schema (requires privileges).",
+          "可选：汇总 performance_schema 中近期语句（需要相应权限）。",
         inputSchema: {
           datasource: datasourceArg,
           limit: z.number().int().positive().max(100).default(20),
@@ -55,7 +55,7 @@ export function registerOptionalModules(server: McpServer, db: DbFacade): void {
                   } catch (error) {
                     throw new AppError(
                       "NOT_SUPPORTED",
-                      `Slow SQL analysis unavailable: ${(error as Error).message}`,
+                      `慢 SQL 分析不可用：${(error as Error).message}`,
                     );
                   }
                 },
@@ -74,8 +74,8 @@ export function registerOptionalModules(server: McpServer, db: DbFacade): void {
     server.registerTool(
       "health_check",
       {
-        title: "Database health check",
-        description: "Optional: ping datasource and collect basic status variables.",
+        title: "数据库健康检查",
+        description: "可选：探测数据源连通性，并收集基本状态变量。",
         inputSchema: { datasource: datasourceArg },
       },
       async ({ datasource }) => {
@@ -129,9 +129,9 @@ export function registerOptionalModules(server: McpServer, db: DbFacade): void {
     server.registerTool(
       "generate_test_data",
       {
-        title: "Generate test data",
+        title: "生成测试数据",
         description:
-          "Optional: insert simple synthetic rows. Requires write capability explicitly enabled.",
+          "可选：插入简单的合成数据行。需要显式开启写入能力。",
         inputSchema: {
           datasource: datasourceArg,
           table: z.string().min(1),
@@ -149,7 +149,7 @@ export function registerOptionalModules(server: McpServer, db: DbFacade): void {
               if (!db.guard.isWriteAllowedFor(ds)) {
                 throw new AppError(
                   "WRITE_DISABLED",
-                  "generate_test_data requires write mode (readonly=false, allow_write=true, force_readonly=false)",
+                  "generate_test_data 需要写入模式（readonly=false、allow_write=true、force_readonly=false）",
                 );
               }
               const dbName = database ?? ds.database;
@@ -164,7 +164,7 @@ export function registerOptionalModules(server: McpServer, db: DbFacade): void {
               if (insertable.length === 0) {
                 throw new AppError(
                   "NOT_SUPPORTED",
-                  "No insertable columns found for test data generation",
+                  "没有可用于生成测试数据的可插入列",
                 );
               }
               const colNames = insertable.map((c) => String(c.column_name));
@@ -194,15 +194,15 @@ export function registerOptionalModules(server: McpServer, db: DbFacade): void {
     server.registerTool(
       "vector_search",
       {
-        title: "MySQL vector search",
+        title: "MySQL 向量检索",
         description:
-          "Optional: attempt vector / distance query. Returns NOT_SUPPORTED when the server lacks vector features.",
+          "可选：尝试向量或距离查询。服务端不具备向量能力时返回 NOT_SUPPORTED。",
         inputSchema: {
           datasource: datasourceArg,
           sql: z
             .string()
             .min(1)
-            .describe("Read-only SQL using vector functions/distance if available"),
+            .describe("使用向量函数或距离计算的只读 SQL（若服务端支持）"),
           params: z
             .array(z.union([z.string(), z.number(), z.boolean(), z.null()]))
             .optional(),
@@ -241,7 +241,7 @@ export function registerOptionalModules(server: McpServer, db: DbFacade): void {
               } catch (error) {
                 throw new AppError(
                   "NOT_SUPPORTED",
-                  `Vector search failed (probe_hits=${probed}): ${(error as Error).message}`,
+                  `向量检索失败（probe_hits=${probed}）：${(error as Error).message}`,
                 );
               }
             },

@@ -26,7 +26,7 @@ export function parseCliArgs(argv: string[] = process.argv.slice(2)): CliArgs {
       if (value !== "stdio" && value !== "http") {
         throw new AppError(
           "CONFIG_ERROR",
-          `--mode must be "stdio" or "http", got "${value}"`,
+          `--mode 必须是 "stdio" 或 "http"，当前为 "${value}"`,
         );
       }
       args.mode = value;
@@ -35,27 +35,27 @@ export function parseCliArgs(argv: string[] = process.argv.slice(2)): CliArgs {
     if (arg === "--config" || arg === "-c") {
       const value = argv[++i];
       if (!value) {
-        throw new AppError("CONFIG_ERROR", "--config requires a path");
+        throw new AppError("CONFIG_ERROR", "--config 需要指定路径");
       }
       args.configPath = resolve(process.cwd(), value);
       continue;
     }
-    throw new AppError("CONFIG_ERROR", `Unknown argument: ${arg}`);
+    throw new AppError("CONFIG_ERROR", `未知参数：${arg}`);
   }
 
   return args;
 }
 
 export function printHelp(): void {
-  console.error(`mysqldbmcp — MySQL MCP server
+  console.error(`mysqldbmcp — MySQL MCP 服务
 
-Usage:
+用法：
   mysqldbmcp [--mode stdio|http] [--config path/to/config.yaml]
 
-Options:
-  -m, --mode     Transport mode (overrides YAML server.mode)
-  -c, --config   Path to YAML config (default: ./config/config.yaml)
-  -h, --help     Show this help
+选项：
+  -m, --mode     传输模式（覆盖 YAML 中的 server.mode）
+  -c, --config   YAML 配置路径（默认：./config/config.yaml）
+  -h, --help     显示此帮助
 `);
 }
 
@@ -63,7 +63,7 @@ export function loadConfig(configPath: string): AppConfig {
   if (!existsSync(configPath)) {
     throw new AppError(
       "CONFIG_ERROR",
-      `Config file not found: ${configPath}. Copy config/config.example.yaml to config/config.yaml.`,
+      `找不到配置文件：${configPath}。请将 config/config.example.yaml 复制为 config/config.yaml。`,
       { configPath },
     );
   }
@@ -73,14 +73,14 @@ export function loadConfig(configPath: string): AppConfig {
     const text = readFileSync(configPath, "utf8");
     raw = parseYaml(text);
   } catch (error) {
-    throw new AppError("CONFIG_ERROR", `Failed to parse YAML: ${(error as Error).message}`, {
+    throw new AppError("CONFIG_ERROR", `YAML 解析失败：${(error as Error).message}`, {
       configPath,
     });
   }
 
   const parsed = appConfigSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new AppError("CONFIG_ERROR", "Invalid configuration", {
+    throw new AppError("CONFIG_ERROR", "配置无效", {
       issues: parsed.error.issues.map((i) => ({
         path: i.path.join("."),
         message: i.message,
@@ -93,7 +93,7 @@ export function loadConfig(configPath: string): AppConfig {
     if (names.has(ds.name)) {
       throw new AppError(
         "CONFIG_ERROR",
-        `Duplicate datasource name: ${ds.name}`,
+        `数据源名称重复：${ds.name}`,
       );
     }
     names.add(ds.name);
